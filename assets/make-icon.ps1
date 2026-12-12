@@ -34,20 +34,19 @@ function New-Frame([int]$size) {
     $g.FillPolygon((New-Object System.Drawing.SolidBrush $acid), [System.Drawing.PointF[]]$pts)
 
     # Zarf
-    $g.FillRectangle($bg, 128, 100, 84, 60)
-    $env = New-Object System.Drawing.Pen $light, 8
+    $env = New-Object System.Drawing.Pen $light, 6
     $env.LineJoin = 'Miter'
-    $g.DrawRectangle($env, 128, 100, 84, 60)
-    $flap = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 128, 100), (New-Object System.Drawing.PointF 170, 134), (New-Object System.Drawing.PointF 212, 100))
+    $g.DrawRectangle($env, 99, 106, 48, 36)
+    $flap = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 99, 106), (New-Object System.Drawing.PointF 123, 127), (New-Object System.Drawing.PointF 147, 106))
     $g.DrawLines($env, $flap)
 
     # Büyüteç
-    $g.FillEllipse($bg, 170, 156, 40, 40)
-    $ring = New-Object System.Drawing.Pen $acid, 8
-    $g.DrawEllipse($ring, 170, 156, 40, 40)
-    $handle = New-Object System.Drawing.Pen $acid, 10
+    $g.FillEllipse($bg, 128, 126, 20, 20)
+    $ring = New-Object System.Drawing.Pen $acid, 5
+    $g.DrawEllipse($ring, 128, 126, 20, 20)
+    $handle = New-Object System.Drawing.Pen $acid, 6
     $handle.StartCap = 'Round'; $handle.EndCap = 'Round'
-    $g.DrawLine($handle, 205, 191, 226, 212)
+    $g.DrawLine($handle, 146, 144, 153, 151)
 
     $g.Dispose()
     $ms = New-Object System.IO.MemoryStream

@@ -849,18 +849,18 @@
             <DrawingGroup>
                 <GeometryDrawing Brush="#1C1D1F" Geometry="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
                 <GeometryDrawing Brush="#A6FF00" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
-                <GeometryDrawing Brush="#1C1D1F" Geometry="M128,100 H212 V160 H128 Z">
-                    <GeometryDrawing.Pen><Pen Brush="#E4E6EA" Thickness="8" LineJoin="Miter"/></GeometryDrawing.Pen>
+                <GeometryDrawing Geometry="M99,106 H147 V142 H99 Z">
+                    <GeometryDrawing.Pen><Pen Brush="#E4E6EA" Thickness="6" LineJoin="Miter"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Geometry="M128,100 L170,134 L212,100">
-                    <GeometryDrawing.Pen><Pen Brush="#E4E6EA" Thickness="8" LineJoin="Miter"/></GeometryDrawing.Pen>
+                <GeometryDrawing Geometry="M99,106 L123,127 L147,106">
+                    <GeometryDrawing.Pen><Pen Brush="#E4E6EA" Thickness="6" LineJoin="Miter"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
                 <GeometryDrawing Brush="#1C1D1F">
-                    <GeometryDrawing.Geometry><EllipseGeometry Center="190,176" RadiusX="20" RadiusY="20"/></GeometryDrawing.Geometry>
-                    <GeometryDrawing.Pen><Pen Brush="#A6FF00" Thickness="8"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="138,136" RadiusX="10" RadiusY="10"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#A6FF00" Thickness="5"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
-                <GeometryDrawing Geometry="M205,191 L226,212">
-                    <GeometryDrawing.Pen><Pen Brush="#A6FF00" Thickness="10" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                <GeometryDrawing Geometry="M146,144 L153,151">
+                    <GeometryDrawing.Pen><Pen Brush="#A6FF00" Thickness="6" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingGroup>
         </DrawingImage.Drawing>
