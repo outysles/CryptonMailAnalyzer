@@ -11,6 +11,9 @@ public static class MailLoader
 {
     public const long MaxFileSize = 50L * 1024 * 1024;
 
+    // Outlook .msg gövdeleri Windows-1252/1254 gibi kod sayfalarıyla gelir; .NET bunları varsayılan olarak tanımaz.
+    static MailLoader() => System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
     public static bool IsSupported(string path)
     {
         var ext = Path.GetExtension(path).ToLowerInvariant();

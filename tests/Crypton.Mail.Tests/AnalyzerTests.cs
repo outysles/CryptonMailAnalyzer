@@ -290,6 +290,14 @@ public class AnalyzerTests
     }
 
     [Fact]
+    public void LegacyCodePages_AreAvailableForMsgBodies()
+    {
+        Assert.True(MailLoader.IsSupported("x.msg"));
+        Assert.Equal(1252, System.Text.Encoding.GetEncoding("Windows-1252").CodePage);
+        Assert.Equal(1254, System.Text.Encoding.GetEncoding(1254).CodePage);
+    }
+
+    [Fact]
     public void Settings_DataDir_And_DpapiKeys()
     {
         var dir = Path.Combine(Path.GetTempPath(), "cma-test-" + Guid.NewGuid().ToString("N"));
