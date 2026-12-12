@@ -50,7 +50,7 @@
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Level}" Value="Yüksek"><Setter Property="Foreground" Value="{StaticResource Danger}"/></DataTrigger>
                 <DataTrigger Binding="{Binding Level}" Value="Orta"><Setter Property="Foreground" Value="{StaticResource Warning}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Level}" Value="Düşük"><Setter Property="Foreground" Value="{StaticResource Text}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Level}" Value="Düşük"><Setter Property="Foreground" Value="#C9D36A"/></DataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="WrapCell" TargetType="TextBlock">
@@ -79,7 +79,11 @@
                             <DataTemplate><TextBlock Text="{Binding Level}" Style="{StaticResource LevelText}" VerticalAlignment="Center"/></DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Puan" Binding="{Binding Score, StringFormat=+{0}}" Width="60"/>
+                    <DataGridTemplateColumn Header="Puan" Width="60">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><TextBlock Text="{Binding Score, StringFormat=+{0}}" Style="{StaticResource LevelText}" VerticalAlignment="Center"/></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Alan" Binding="{Binding AreaText}" Width="140"/>
                     <DataGridTextColumn Header="Gerekçe" Binding="{Binding Text}" Width="*" ElementStyle="{StaticResource WrapCell}"/>
                 </DataGrid.Columns>
@@ -96,28 +100,6 @@
                 <TextBlock Text="MAIL ANALYZER" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
 
                 <Button DockPanel.Dock="Right" Content="Ayarlar" Command="{Binding SettingsCommand}" Margin="10,0,0,0"/>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="8" Height="8" Margin="0,0,6,0">
-                        <Ellipse.Style>
-                            <Style TargetType="Ellipse">
-                                <Setter Property="Fill" Value="{StaticResource Accent}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding OnlineEnabled}" Value="True"><Setter Property="Fill" Value="{StaticResource Warning}"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Ellipse.Style>
-                    </Ellipse>
-                    <TextBlock Foreground="{StaticResource TextDim}" FontSize="12" VerticalAlignment="Center">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Text" Value="Çevrimdışı mod"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding OnlineEnabled}" Value="True"><Setter Property="Text" Value="Çevrimiçi sorgu izinli (yalnızca düğmeyle)"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
             </DockPanel>
         </Border>
 
@@ -181,9 +163,6 @@
             <DockPanel Grid.Column="2" DataContext="{Binding Selected}" Visibility="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                 <Border DockPanel.Dock="Top" Padding="20,16,20,4">
                     <DockPanel>
-                        <Border DockPanel.Dock="Right" Style="{StaticResource VerdictBadge}" VerticalAlignment="Top">
-                            <TextBlock Text="{Binding VerdictText}" Style="{StaticResource VerdictText}" FontSize="15"/>
-                        </Border>
                         <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,10,0" AutomationProperties.Name="İtibar sorgula"
                                 Command="{Binding DataContext.ReputationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 ToolTip="{Binding DataContext.ReputationTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -254,7 +233,6 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <TextBlock Text="SPF / DKIM / DMARC" Style="{StaticResource H2}"/>
-                                <TextBlock Style="{StaticResource Warn}" Text="Bu sonuçlar alıcı sunucunun raporudur (Authentication-Results başlıkları). Uygulama DNS sorgusu yapmaz ve imzaları yerelde yeniden doğrulamaz; başlıklar iletiyi ileten herhangi bir sunucu tarafından eklenmiş olabilir."/>
                                 <DataGrid ItemsSource="{Binding Result.Auth}" Margin="0,6,0,0">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Yöntem" Binding="{Binding Method}" Width="90"/>
