@@ -151,7 +151,6 @@
                     <Button DockPanel.Dock="Right" Content="Temizle" Command="{Binding ClearCommand}" Style="{StaticResource GhostButton}" Padding="8,2" Margin="0"/>
                     <TextBlock Text="BU OTURUMDAKİ ANALİZLER" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Bottom" Text="Liste yalnızca bellekte tutulur; uygulama kapanınca silinir." Style="{StaticResource Hint}" FontSize="11" Margin="16,4,16,12"/>
                 <ListBox ItemsSource="{Binding Recent}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Analizler">
                     <ListBox.ItemTemplate>
                         <DataTemplate>

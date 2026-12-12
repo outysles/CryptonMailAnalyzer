@@ -17,19 +17,13 @@ public sealed class SettingsViewModel : ObservableObject
         _store = store;
         Domains = string.Join(Environment.NewLine, store.Settings.CompanyDomains);
         OnlineEnabled = store.Settings.OnlineEnabled;
-        HasAbuseCh = store.GetKey(KeyAbuseCh) != null;
-        HasVirusTotal = store.GetKey(KeyVirusTotal) != null;
-        HasAbuseIpDb = store.GetKey(KeyAbuseIpDb) != null;
     }
 
     public string Domains { get; set; }
     public bool OnlineEnabled { get; set; }
-    public bool HasAbuseCh { get; }
-    public bool HasVirusTotal { get; }
-    public bool HasAbuseIpDb { get; }
-    public string DataDir => _store.Root;
+    public string GetKey(string name) => _store.GetKey(name) ?? "";
 
-    /// <summary>Boş bırakılan anahtar değişmez; "-" girilirse silinir.</summary>
+    /// <summary>Boş bırakılan anahtar silinir.</summary>
     public void Save(string abuseCh, string vt, string abuseIpDb)
     {
         _store.Settings.CompanyDomains = SettingsStore.ParseDomains(Domains);
@@ -42,8 +36,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     private void Apply(string name, string value)
     {
-        if (value.Trim() == "-") _store.SetKey(name, null);
-        else if (!string.IsNullOrWhiteSpace(value)) _store.SetKey(name, value);
+        _store.SetKey(name, string.IsNullOrWhiteSpace(value) ? null : value.Trim());
     }
 }
 
@@ -67,7 +60,6 @@ public static class SettingsWindow
         TextBlock Hint(string s) => new() { Text = s, Style = (Style)Application.Current.FindResource("Hint") };
 
         var root = new StackPanel { Margin = new Thickness(22) };
-        root.Children.Add(new TextBlock { Text = "Ayarlar", Style = (Style)Application.Current.FindResource("H1") });
         root.Children.Add(Label("ŞİRKET ALAN ADLARI (her satıra bir tane)"));
         var domains = new TextBox { Text = vm.Domains, AcceptsReturn = true, Height = 80, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = (System.Windows.Media.FontFamily)Application.Current.FindResource("Mono") };
         root.Children.Add(domains);
@@ -75,20 +67,17 @@ public static class SettingsWindow
 
         var online = new CheckBox { Content = "Çevrimiçi itibar sorgularına izin ver (varsayılan: kapalı)", IsChecked = vm.OnlineEnabled, Margin = new Thickness(0, 14, 0, 2) };
         root.Children.Add(online);
-        root.Children.Add(Hint("Açıkken bile sorgu yalnızca her analizde \"İtibar sorgula\" düğmesine basınca ve onayınızla yapılır. Yalnızca karma, URL, alan adı ve IP gönderilir; e-posta ve ekler asla gönderilmez."));
 
-        PasswordBox Key(string title, bool has)
+        PasswordBox Key(string title, string name)
         {
-            root.Children.Add(Label(title + (has ? "  ·  kayıtlı" : "  ·  tanımlı değil")));
-            var pb = new PasswordBox();
+            root.Children.Add(Label(title));
+            var pb = new PasswordBox { Password = vm.GetKey(name) };
             root.Children.Add(pb);
             return pb;
         }
-        var abuse = Key("ABUSE.CH AUTH-KEY (URLhaus + MalwareBazaar)", vm.HasAbuseCh);
-        var vt = Key("VIRUSTOTAL API ANAHTARI", vm.HasVirusTotal);
-        var ipdb = Key("ABUSEIPDB API ANAHTARI", vm.HasAbuseIpDb);
-        root.Children.Add(Hint("Boş bırakılan anahtar değişmez; silmek için \"-\" yazın. Anahtarlar Windows DPAPI (CurrentUser) ile şifrelenip saklanır."));
-        root.Children.Add(Hint("Veri klasörü: " + vm.DataDir));
+        var abuse = Key("ABUSE.CH AUTH-KEY (URLhaus + MalwareBazaar)", SettingsViewModel.KeyAbuseCh);
+        var vt = Key("VIRUSTOTAL API ANAHTARI", SettingsViewModel.KeyVirusTotal);
+        var ipdb = Key("ABUSEIPDB API ANAHTARI", SettingsViewModel.KeyAbuseIpDb);
 
         var ok = new Button { Content = "Kaydet", MinWidth = 90, IsDefault = true, Style = (Style)Application.Current.FindResource("AccentButton") };
         var cancel = new Button { Content = "İptal", MinWidth = 90, IsCancel = true };
