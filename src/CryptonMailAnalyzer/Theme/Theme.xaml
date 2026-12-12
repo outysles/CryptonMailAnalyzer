@@ -719,17 +719,18 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
-                    <Grid Cursor="Hand" Background="Transparent">
-                        <ContentPresenter ContentSource="Header" Margin="14,10"/>
-                        <Border x:Name="line" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Margin="10,0" Background="Transparent"/>
-                    </Grid>
+                    <Border x:Name="box" Cursor="Hand" Margin="0,0,6,6" Padding="14,7" CornerRadius="6"
+                            Background="{StaticResource Bg2}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <ContentPresenter ContentSource="Header"/>
+                    </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="line" Property="Background" Value="{StaticResource Accent}"/>
-                            <Setter Property="Foreground" Value="{StaticResource Text}"/>
-                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                            <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

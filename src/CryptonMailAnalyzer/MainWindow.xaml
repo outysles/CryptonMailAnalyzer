@@ -41,6 +41,7 @@
             <Style.Triggers>
                 <DataTrigger Binding="{Binding VerdictKey}" Value="Yuksek"><Setter Property="Foreground" Value="{StaticResource Danger}"/></DataTrigger>
                 <DataTrigger Binding="{Binding VerdictKey}" Value="Orta"><Setter Property="Foreground" Value="{StaticResource Warning}"/></DataTrigger>
+                <DataTrigger Binding="{Binding VerdictKey}" Value="Dusuk"><Setter Property="Foreground" Value="#C9D36A"/></DataTrigger>
                 <DataTrigger Binding="{Binding VerdictKey}" Value="BulguYok"><Setter Property="Foreground" Value="{StaticResource Accent}"/></DataTrigger>
             </Style.Triggers>
         </Style>
@@ -99,7 +100,7 @@
                 <TextBlock Text="CRYPTON" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0" DockPanel.Dock="Left"/>
                 <TextBlock Text="MAIL ANALYZER" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
 
-                <Button DockPanel.Dock="Right" Content="Ayarlar" Command="{Binding SettingsCommand}" Margin="10,0,0,0"/>
+                <Button DockPanel.Dock="Right" Content="Ayarlar" Command="{Binding SettingsCommand}" Style="{StaticResource AccentButton}" Margin="10,0,0,0"/>
             </DockPanel>
         </Border>
 
@@ -173,11 +174,34 @@
                             </StackPanel>
                         </Button>
                         <StackPanel>
-                            <TextBlock Text="{Binding Subject}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding FromText}" Foreground="{StaticResource TextDim}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Foreground="{StaticResource TextFaint}" FontSize="11.5" Margin="0,4,0,0">
-                                <Run Text="{Binding FormatText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding DateText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Counts, Mode=OneWay}"/>
-                            </TextBlock>
+                            <Border Style="{StaticResource Panel}" Padding="14,10" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="KONU" Style="{StaticResource Caption}"/>
+                                    <TextBlock Text="{Binding Subject}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <UniformGrid Rows="1">
+                                <Border Style="{StaticResource Panel}" Padding="12,8" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Text="GÖNDEREN" Style="{StaticResource Caption}"/>
+                                        <TextBlock Text="{Binding FromText}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding FromText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Panel}" Padding="12,8" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Text="TARİH" Style="{StaticResource Caption}"/>
+                                        <TextBlock Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding DateText, Mode=OneWay}"/><Run Text="  ·  " Foreground="{StaticResource TextFaint}"/><Run Text="{Binding FormatText, Mode=OneWay}" Foreground="{StaticResource TextDim}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Panel}" Padding="12,8">
+                                    <StackPanel>
+                                        <TextBlock Text="İÇERİK" Style="{StaticResource Caption}"/>
+                                        <TextBlock Text="{Binding Counts}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Counts}"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
                         </StackPanel>
                     </DockPanel>
                 </Border>
