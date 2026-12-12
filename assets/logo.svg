@@ -1,14 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Crypton Mail Analyzer logosu: sekizgen geometrik "C", içinde zarf ve büyüteç. Antrasit zemin, asit yeşili vurgu. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <rect width="256" height="256" rx="28" fill="#1C1D1F"/>
-  <rect x="14" y="14" width="228" height="228" rx="16" fill="none" stroke="#3A3D42" stroke-width="4"/>
-  <path d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"
-        fill="#A6FF00"/>
-  <g transform="matrix(1.1 0 0 1.1 -14.6 -13.35)">
-  <rect x="99" y="106" width="48" height="36" fill="none" stroke="#E4E6EA" stroke-width="6"/>
-  <polyline points="99,106 123,127 147,106" fill="none" stroke="#E4E6EA" stroke-width="6"/>
-  <circle cx="138" cy="136" r="10" fill="#1C1D1F" stroke="#A6FF00" stroke-width="5"/>
-  <line x1="146" y1="144" x2="153" y2="151" stroke="#A6FF00" stroke-width="6" stroke-linecap="round"/>
-  </g>
+  <path fill="#1C1D1F" d="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
+  <path fill="none" stroke="#3A3D42" stroke-width="4" d="M14,14 H242 V242 H14 Z"/>
+  <path fill="#19E6C8" d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
+  <path fill="#19E6C8" d="M105,105.18L120.05,105.18 129.38,132.23C130.12,134.4,130.66,136.57,131,138.76L131.19,138.76C131.76,136.23,132.37,134.04,133,132.17L142.33,105.18 157,105.18 157,150.82 146.85,150.82 146.85,123.51C146.85,120.56,146.98,117.31,147.23,113.74L146.98,113.74C146.45,116.54,145.97,118.56,145.54,119.79L134.85,150.82 126.45,150.82 115.57,120.11C115.27,119.28,114.79,117.16,114.13,113.74L113.85,113.74C114.12,118.24,114.26,122.19,114.26,125.58L114.26,150.82 105,150.82 105,105.18z"/>
 </svg>
