@@ -17,7 +17,8 @@ Get-FileHash .\CryptonMailAnalyzer.exe -Algorithm SHA256
 1. Outlook'tan e-postayı **.msg** olarak kaydedin (sürükleyip masaüstüne bırakmak yeterli) veya web postasından **.eml / "orijinali indir"** seçeneğiyle indirin.
 2. Dosyayı sol taraftaki alana **sürükleyip bırakın** ya da **Aç…** (Ctrl+O) düğmesini kullanın. Birden fazla dosya aynı anda açılabilir.
 3. Sağ taraftaki sekmeler:
-   - **Özet:** Karar (Yüksek / Orta / Düşük / Bulgu yok), puan ve ağırlıklı gerekçeler. Ekli iletiler varsa buradan ayrı analizlerini açabilirsiniz. İsteğe bağlı **İtibar sorgula** düğmesi de buradadır.
+   - **Özet:** Karar (Yüksek / Orta / Düşük / Bulgu yok), puan ve ağırlıklı gerekçeler. Ekli iletiler varsa buradan ayrı analizlerini açabilirsiniz. Dosya aktarım servisi bildirimlerinde (WeTransfer, Dropbox, Google Drive vb.) şirket kullanıcısının dış bir adrese dosya gönderdiği anlaşılırsa **olası veri sızdırma (DLP)** uyarısı gösterilir; bu bir oltalama göstergesi değildir.
+   - **İtibar:** İsteğe bağlı çevrimiçi itibar sonuçları. Sorgu, e-posta başlığında karar rozetinin solundaki **İtibar sorgula** düğmesiyle yapılır (çevrimiçi sorgu kapalıysa veya API anahtarı yoksa düğme pasiftir).
    - **Gönderici:** From, görünen ad, Reply-To, Return-Path; SPF / DKIM / DMARC sonuçları ve gönderici bulguları.
    - **Received zinciri:** İletinin geçtiği sunucular, gönderenden alıcıya sıralı; zaman, IP ve gecikmeler.
    - **Linkler:** Görünen metin ile gerçek hedef yan yana; bulgular sarı renkte.

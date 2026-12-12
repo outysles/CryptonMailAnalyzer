@@ -30,7 +30,8 @@ public static class MailAnalyzer
         if (depth == 0 || r.Hops.Count > 0) r.Findings.AddRange(ReceivedParser.Check(r.Hops, mail.Date));
 
         r.Links.AddRange(LinkAnalyzer.Extract(mail));
-        r.Findings.AddRange(LinkAnalyzer.Check(r.Links, domains));
+        r.Findings.AddRange(LinkAnalyzer.Check(r.Links, domains, DomainTools.DomainOf(mail.FromAddress)));
+        r.Findings.AddRange(DlpAnalyzer.Check(mail, domains));
 
         foreach (var a in mail.Attachments)
         {

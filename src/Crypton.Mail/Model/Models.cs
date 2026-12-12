@@ -2,7 +2,7 @@ namespace Crypton.Mail.Model;
 
 public enum Verdict { BulguYok, Dusuk, Orta, Yuksek }
 
-public enum Area { Gonderici, Kimlik, Received, Link, Ek, Icerik, IcIceMesaj }
+public enum Area { Gonderici, Kimlik, Received, Link, Ek, Icerik, IcIceMesaj, VeriSizdirma }
 
 /// <summary>Tek bir risk göstergesi. Puan, karar hesabında ağırlık olarak kullanılır (0 = yalnızca bilgi).</summary>
 public sealed record Finding(Area Area, int Score, string Text)
@@ -15,6 +15,7 @@ public sealed record Finding(Area Area, int Score, string Text)
         Area.Link => "Link",
         Area.Ek => "Ek",
         Area.Icerik => "İçerik",
+        Area.VeriSizdirma => "Veri sızdırma (DLP)",
         _ => "İç içe mesaj",
     };
     public string Level => Score >= 30 ? "Yüksek" : Score >= 12 ? "Orta" : Score > 0 ? "Düşük" : "Bilgi";
@@ -137,8 +138,16 @@ public sealed class AnalysisResult
         _ => "Bulgu yok",
     };
 
+    /// <summary>Veri sızdırma (DLP) dışındaki göstergelerin toplamı: oltalama/zararlı içerik puanı.</summary>
+    public int PhishingScore => Findings.Where(f => f.Area != Area.VeriSizdirma).Sum(f => f.Score);
+    public bool HasDlpSignal => Findings.Any(f => f.Area == Area.VeriSizdirma && f.Score > 0);
+    public bool DlpIsMainSignal => HasDlpSignal && PhishingScore < 25
+                                   && Findings.Where(f => f.Area == Area.VeriSizdirma).Max(f => f.Score) >= Findings.Where(f => f.Area != Area.VeriSizdirma).DefaultIfEmpty().Max(f => f?.Score ?? 0);
+
     public string VerdictExplanation => Verdict == Verdict.BulguYok
         ? "Bilinen risk göstergesi bulunamadı. Bu, e-postanın zararsız olduğu anlamına gelmez; yalnızca bu aracın denetimleri bir şey yakalamadı."
+        : DlpIsMainSignal
+        ? "Oltalama göstergesi düşük; olası veri sızdırma sinyali var. Puan " + Score + " (oltalama göstergeleri " + PhishingScore + "). Kullanıcıyla doğrulayın ve dosya aktarım servisindeki hesap geçmişini kontrol edin. Karar sezgiseldir; son değerlendirme analiste aittir."
         : "Puan " + Score + ". Gerekçeler aşağıda ağırlıklarıyla listelenmiştir. Karar sezgiseldir; son değerlendirme analiste aittir.";
 
     public IEnumerable<AnalysisResult> SelfAndNested()

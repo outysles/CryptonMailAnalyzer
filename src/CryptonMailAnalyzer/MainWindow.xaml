@@ -184,6 +184,15 @@
                         <Border DockPanel.Dock="Right" Style="{StaticResource VerdictBadge}" VerticalAlignment="Top">
                             <TextBlock Text="{Binding VerdictText}" Style="{StaticResource VerdictText}" FontSize="15"/>
                         </Border>
+                        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,10,0" AutomationProperties.Name="İtibar sorgula"
+                                Command="{Binding DataContext.ReputationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                ToolTip="{Binding DataContext.ReputationTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
+                                ToolTipService.ShowOnDisabled="True">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="İtibar sorgula" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <StackPanel>
                             <TextBlock Text="{Binding Subject}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding FromText}" Foreground="{StaticResource TextDim}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
@@ -194,7 +203,7 @@
                     </DockPanel>
                 </Border>
 
-                <TabControl Margin="10,4,10,10">
+                <TabControl Margin="10,4,10,10" SelectedIndex="{Binding DataContext.SelectedTab, RelativeSource={RelativeSource AncestorType=Window}}">
                     <TabItem Header="Özet">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,8">
                             <StackPanel>
@@ -226,23 +235,6 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
-
-                                <DockPanel Margin="0,14,0,6">
-                                    <Button DockPanel.Dock="Right" Content="İtibar sorgula" Command="{Binding DataContext.ReputationCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0"/>
-                                    <StackPanel>
-                                        <TextBlock Text="Çevrimiçi itibar" Style="{StaticResource H2}" Margin="0"/>
-                                        <TextBlock Text="İsteğe bağlı. Yalnızca karma / URL / alan adı / IP gönderilir; e-posta ve ekler gönderilmez." Style="{StaticResource Hint}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                                <TextBlock Text="{Binding RepStatus}" Style="{StaticResource Hint}"/>
-                                <DataGrid ItemsSource="{Binding Reputation}" MaxHeight="300">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Servis" Binding="{Binding Provider}" Width="110"/>
-                                        <DataGridTextColumn Header="Sonuç" Binding="{Binding StatusText}" Width="100"/>
-                                        <DataGridTextColumn Header="Gösterge" Binding="{Binding Defanged}" Width="2*" ElementStyle="{StaticResource WrapCell}"/>
-                                        <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Message}" Width="3*" ElementStyle="{StaticResource WrapCell}"/>
-                                    </DataGrid.Columns>
-                                </DataGrid>
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
@@ -395,6 +387,37 @@
                                     <DataGridTextColumn Header="Tür" Binding="{Binding TypeText}" Width="80"/>
                                     <DataGridTextColumn Header="Zararsız" Binding="{Binding Defanged}" Width="2*" ElementStyle="{StaticResource WrapCell}"/>
                                     <DataGridTextColumn Header="Bağlam" Binding="{Binding Context}" Width="*" ElementStyle="{StaticResource WrapCell}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+
+                    <TabItem AutomationProperties.Name="İtibar">
+                        <TabItem.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="İtibar" VerticalAlignment="Center"/>
+                                <Border Background="{StaticResource Danger}" CornerRadius="8" Padding="6,0" Margin="6,0,0,0" VerticalAlignment="Center"
+                                        Visibility="{Binding RepBadCount, Converter={StaticResource CountToVis}}"
+                                        ToolTip="Kötü veya şüpheli olarak bildirilen gösterge sayısı">
+                                    <TextBlock Text="{Binding RepBadCount}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+                        </TabItem.Header>
+                        <DockPanel Margin="10,8">
+                            <StackPanel DockPanel.Dock="Top">
+                                <TextBlock Text="Çevrimiçi itibar" Style="{StaticResource H2}" Margin="0"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="İsteğe bağlı. Sorgu, başlıktaki &quot;İtibar sorgula&quot; düğmesiyle ve onayınızla yapılır. Yalnızca karma / URL / alan adı / IP gönderilir; e-posta ve ekler gönderilmez."/>
+                                <TextBlock Style="{StaticResource Warn}" Margin="0,6,0,0"
+                                           Text="{Binding DataContext.ReputationTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
+                                           Visibility="{Binding DataContext.ReputationAvailable, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBoolToVis}}"/>
+                                <TextBlock Text="{Binding RepStatus}" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                            <DataGrid ItemsSource="{Binding Reputation}" Margin="0,6,0,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Servis" Binding="{Binding Provider}" Width="110"/>
+                                    <DataGridTextColumn Header="Sonuç" Binding="{Binding StatusText}" Width="100"/>
+                                    <DataGridTextColumn Header="Gösterge" Binding="{Binding Defanged}" Width="2*" ElementStyle="{StaticResource WrapCell}"/>
+                                    <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Message}" Width="3*" ElementStyle="{StaticResource WrapCell}"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>

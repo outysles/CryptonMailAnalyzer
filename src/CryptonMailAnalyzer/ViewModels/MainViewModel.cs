@@ -56,6 +56,8 @@ public sealed class AnalysisViewModel : ObservableObject
 
     public ObservableCollection<ReputationResult> Reputation { get; } = new();
     public string RepStatus { get => _repStatus; set => Set(ref _repStatus, value); }
+    public int RepBadCount => Reputation.Count(r => r.Status is Crypton.Mail.Reputation.RepStatus.Kotu or Crypton.Mail.Reputation.RepStatus.Supheli);
+    public void RaiseReputation() => Raise(nameof(RepBadCount));
 }
 
 public sealed class MainViewModel : ObservableObject
@@ -72,7 +74,7 @@ public sealed class MainViewModel : ObservableObject
         _store = store;
         OpenCommand = new AsyncCommand(OpenDialogAsync, () => !Busy);
         SettingsCommand = new RelayCommand(OpenSettings);
-        ReputationCommand = new AsyncCommand(LookupAsync, () => Selected != null && !Busy);
+        ReputationCommand = new AsyncCommand(LookupAsync, () => Selected != null && !Busy && ReputationAvailable);
         CopyDefangedCommand = new RelayCommand(() => Copy(ReportExporter.IocText(Selected!.Result.Iocs, true)), () => Selected != null);
         CopyRawCommand = new RelayCommand(() => Copy(ReportExporter.IocText(Selected!.Result.Iocs, false)), () => Selected != null);
         ExportCsvCommand = new RelayCommand(() => SaveText(ReportExporter.Csv(Selected!.Result.Iocs), "CSV dosyası|*.csv", "ioc.csv"), () => Selected != null);
@@ -94,6 +96,16 @@ public sealed class MainViewModel : ObservableObject
     public bool Busy { get => _busy; private set => Set(ref _busy, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public bool OnlineEnabled => _store.Settings.OnlineEnabled;
+    private bool HasAnyKey => new[] { SettingsViewModel.KeyAbuseCh, SettingsViewModel.KeyVirusTotal, SettingsViewModel.KeyAbuseIpDb }
+        .Any(k => !string.IsNullOrWhiteSpace(_store.GetKey(k)));
+    public bool ReputationAvailable => OnlineEnabled && HasAnyKey;
+    public string ReputationTooltip => !OnlineEnabled
+        ? "Çevrimiçi sorgular kapalı. Ayarlar'dan \"Çevrimiçi itibar sorgularına izin ver\" seçeneğini açın."
+        : !HasAnyKey ? "API anahtarı yok. Ayarlar'dan en az bir sağlayıcı (abuse.ch, VirusTotal, AbuseIPDB) için anahtar girin."
+        : "Karma / URL / alan adı / IP göstergelerini itibar servislerinde sorgular. Göndermeden önce onay istenir; e-posta ve ekler gönderilmez.";
+    private int _selectedTab;
+    public int SelectedTab { get => _selectedTab; set => Set(ref _selectedTab, value); }
+    public const int ReputationTabIndex = 7;
     public string CompanyDomainsText => _store.Settings.CompanyDomains.Count == 0 ? "Şirket alan adı tanımlı değil (Ayarlar)" : string.Join(", ", _store.Settings.CompanyDomains);
 
     public AsyncCommand OpenCommand { get; }
@@ -187,6 +199,8 @@ public sealed class MainViewModel : ObservableObject
             return;
         Busy = true;
         sel.Reputation.Clear();
+        sel.RaiseReputation();
+        SelectedTab = ReputationTabIndex;
         try
         {
             var progress = new Progress<string>(s => sel.RepStatus = "Sorgulanıyor: " + s);
@@ -198,7 +212,12 @@ public sealed class MainViewModel : ObservableObject
                             (results.Any(r => r.Status == RepStatus.Limit) ? " Hız sınırına ulaşıldı; kalan sorgular yapılmadı." : "") +
                             " \"Kayıt yok\", göstergenin temiz olduğu anlamına gelmez.";
         }
-        finally { Busy = false; }
+        finally
+        {
+            Busy = false;
+            sel.RaiseReputation();
+            if (Selected == sel) SelectedTab = ReputationTabIndex;
+        }
     }
 
     private void OpenSettings()
@@ -207,6 +226,9 @@ public sealed class MainViewModel : ObservableObject
         if (SettingsWindow.Show(vm))
         {
             Raise(nameof(OnlineEnabled));
+            Raise(nameof(ReputationAvailable));
+            Raise(nameof(ReputationTooltip));
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             Raise(nameof(CompanyDomainsText));
             Status = "Ayarlar kaydedildi. Yeni şirket alan adları sonraki analizlerde kullanılır.";
         }

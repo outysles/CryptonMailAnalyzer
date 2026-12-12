@@ -12,8 +12,18 @@ public static partial class LinkAnalyzer
     [GeneratedRegex(@"\b(?:https?|ftp)://[^\s<>""'\)\]]+|\bwww\.[^\s<>""'\)\]]+", RegexOptions.IgnoreCase)] private static partial Regex UrlRe();
     [GeneratedRegex(@"(?:^|\s)((?:[a-z0-9-]+\.)+[a-z]{2,24})(?:/|\s|$)", RegexOptions.IgnoreCase)] private static partial Regex DomainLikeRe();
 
-    private static readonly string[] CredentialWords =
-        { "login", "signin", "sign-in", "logon", "verify", "verification", "account", "password", "passwd", "secure", "update", "webscr", "auth", "sso", "wallet", "giris", "dogrula", "sifre", "hesap", "oturum" };
+    /// <summary>Tek başına giriş/doğrulama sayfasını çağrıştıran yol sözcükleri (sözcük sınırıyla aranır).</summary>
+    private static readonly string[] StrongCredentialWords =
+        { "login", "log-in", "signin", "sign-in", "logon", "verify", "verification", "password", "passwd", "reset", "wp-login", "owa", "sso", "auth", "oauth", "webscr", "giris", "dogrula", "sifre", "oturum" };
+
+    /// <summary>Genel sözcükler: yalnızca gönderici dışı alanda ve kimlik bilgisi benzeri sorgu parametresiyle birlikte sayılır.</summary>
+    private static readonly string[] WeakCredentialWords = { "account", "secure", "update", "wallet", "hesap" };
+
+    /// <summary>Ayar / abonelik / bildirim yolları: genel sözcükler burada iz bırakmaz.</summary>
+    private static readonly string[] BenignPathWords =
+        { "unsubscribe", "opt-out", "optout", "opt_out", "preferences", "preference", "settings", "notification", "notifications", "email-settings", "manage", "privacy", "abonelik", "bildirim", "ayarlar" };
+
+    [GeneratedRegex(@"(?:^|[?&])(?:e-?mail|user(?:name)?|login|pass(?:word)?|pwd|uid|account)=|[\w.+-]+@[\w-]+\.[\w.-]+", RegexOptions.IgnoreCase)] private static partial Regex CredentialQueryRe();
 
     private static readonly string[] RedirectParams = { "url", "u", "redirect", "redirect_uri", "redir", "next", "target", "dest", "destination", "goto", "continue", "return", "returnurl", "r" };
 
@@ -97,7 +107,25 @@ public static partial class LinkAnalyzer
         return null;
     }
 
-    public static IEnumerable<Finding> Check(List<LinkInfo> links, IReadOnlyList<string> companyDomains)
+    /// <summary>
+    /// Linkleri denetler. Aynı kural + aynı kayıtlı alan adı için tek bulgu üretilir ("N link" sayısıyla), böylece
+    /// benzer linkler puanı katlamaz. <paramref name="senderDomain"/> (From alan adı) ile aynı kuruluşa giden linklerde
+    /// kimlik bilgisi yolu puan almaz.
+    /// </summary>
+    public static IEnumerable<Finding> Check(List<LinkInfo> links, IReadOnlyList<string> companyDomains, string? senderDomain = null)
+    {
+        var groups = new List<(string Key, Finding First, int Count)>();
+        foreach (var (key, f) in CheckEach(links, companyDomains, senderDomain))
+        {
+            var i = groups.FindIndex(g => g.Key == key);
+            if (i < 0) groups.Add((key, f, 1));
+            else groups[i] = (groups[i].Key, groups[i].First, groups[i].Count + 1);
+        }
+        foreach (var (_, f, n) in groups)
+            yield return n > 1 ? f with { Text = f.Text + $" ({n} link)" } : f;
+    }
+
+    private static IEnumerable<(string Key, Finding Finding)> CheckEach(List<LinkInfo> links, IReadOnlyList<string> companyDomains, string? senderDomain)
     {
         foreach (var link in links)
         {
@@ -106,78 +134,84 @@ public static partial class LinkAnalyzer
             if (lower.StartsWith("javascript:") || lower.StartsWith("vbscript:"))
             {
                 link.Flags.Add("script URI");
-                yield return new Finding(Area.Link, 30, $"Link script çalıştırıyor: {Trunc(url)}");
+                yield return ("script|" + url, new Finding(Area.Link, 30, $"Link script çalıştırıyor: {Trunc(url)}"));
                 continue;
             }
             if (lower.StartsWith("data:"))
             {
                 link.Flags.Add("data: URI");
-                yield return new Finding(Area.Link, lower.StartsWith("data:text/html") ? 30 : 12, $"data: URI içeren link: {Trunc(url)}");
+                yield return ("data|" + url, new Finding(Area.Link, lower.StartsWith("data:text/html") ? 30 : 12, $"data: URI içeren link: {Trunc(url)}"));
                 continue;
             }
             if (lower.StartsWith("file:") || lower.StartsWith("\\\\"))
             {
                 link.Flags.Add("yerel/ağ dosyası");
-                yield return new Finding(Area.Link, 25, $"Yerel veya ağ dosyasına link (file:/UNC): {Trunc(url)}");
+                yield return ("file|" + url, new Finding(Area.Link, 25, $"Yerel veya ağ dosyasına link (file:/UNC): {Trunc(url)}"));
                 continue;
             }
             var host = HostOf(url);
             link.Host = host;
             if (host == null) continue;
+            var reg = DomainTools.Registrable(host);
+            var mismatch = false;
 
             if (link.DisplayText is { } shown)
             {
                 var shownHost = ShownHost(shown);
                 if (shownHost != null && !DomainTools.SameOrganization(shownHost, host))
                 {
+                    mismatch = true;
                     link.Flags.Add("görünen ≠ gerçek alan");
-                    yield return new Finding(Area.Link, 28, $"Link metni \"{Trunc(shown, 60)}\" gösteriyor ama {host} adresine gidiyor.");
+                    yield return ("shown|" + reg + "|" + DomainTools.Registrable(shownHost),
+                        new Finding(Area.Link, 28, $"Link metni \"{Trunc(shown, 60)}\" gösteriyor ama {host} adresine gidiyor."));
                 }
             }
             if (DomainTools.IsIp(host))
             {
                 link.Flags.Add("IP adresi");
-                yield return new Finding(Area.Link, 18, $"Link alan adı yerine IP adresi kullanıyor: {host}");
+                yield return ("ip|" + reg, new Finding(Area.Link, 18, $"Link alan adı yerine IP adresi kullanıyor: {host}"));
             }
             if (DomainTools.IsPunycode(host))
             {
                 link.Flags.Add("punycode");
-                yield return new Finding(Area.Link, 14, $"Punycode (IDN) alan adı: {host} → {DomainTools.ToUnicode(host)}");
+                yield return ("puny|" + reg, new Finding(Area.Link, 14, $"Punycode (IDN) alan adı: {host} → {DomainTools.ToUnicode(host)}"));
             }
             if (DomainTools.HasMixedScript(host))
             {
                 link.Flags.Add("karışık alfabe");
-                yield return new Finding(Area.Link, 28, $"Alan adında Latin ve Kiril/Yunan harfleri karışık: {DomainTools.ToUnicode(host)}");
+                yield return ("mixed|" + reg, new Finding(Area.Link, 28, $"Alan adında Latin ve Kiril/Yunan harfleri karışık: {DomainTools.ToUnicode(host)}"));
             }
-            if (DomainTools.Shorteners.Contains(DomainTools.Registrable(host)) || DomainTools.Shorteners.Contains(host))
+            if (DomainTools.Shorteners.Contains(reg) || DomainTools.Shorteners.Contains(host))
             {
                 link.Flags.Add("kısaltıcı");
-                yield return new Finding(Area.Link, 8, $"URL kısaltıcı gerçek hedefi gizliyor: {host}");
+                yield return ("short|" + reg, new Finding(Area.Link, 8, $"URL kısaltıcı gerçek hedefi gizliyor: {host}"));
             }
             if (DomainTools.SuspiciousTlds.Contains(DomainTools.Tld(host)))
             {
                 link.Flags.Add("şüpheli TLD");
-                yield return new Finding(Area.Link, 6, $"Kötüye kullanımı sık görülen uzantı: .{DomainTools.Tld(host)} ({host})");
+                yield return ("tld|" + reg, new Finding(Area.Link, 6, $"Kötüye kullanımı sık görülen uzantı: .{DomainTools.Tld(host)} ({host})"));
             }
             var look = DomainTools.LookalikeOf(host, companyDomains);
             if (look != null)
             {
                 link.Flags.Add("şirket alanına benzer: " + look);
-                yield return new Finding(Area.Link, 32, $"Link alan adı {host}, şirket alan adı {look} ile benzer.");
+                yield return ("look|" + reg, new Finding(Area.Link, 32, $"Link alan adı {host}, şirket alan adı {look} ile benzer."));
             }
             if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
             {
-                var path = Uri.UnescapeDataString(uri.AbsolutePath + uri.Query).ToLowerInvariant();
-                var cred = CredentialWords.FirstOrDefault(w => path.Contains(w));
+                var senderSite = senderDomain != null && DomainTools.SameOrganization(host, senderDomain) && !mismatch;
+                var cred = CredentialWord(uri, senderSite);
                 if (cred != null)
                 {
-                    link.Flags.Add("kimlik bilgisi yolu");
-                    yield return new Finding(Area.Link, 5, $"Yol, giriş/doğrulama sayfasını çağrıştırıyor (\"{cred}\"): {Trunc(url)}");
+                    link.Flags.Add(senderSite ? "kimlik bilgisi yolu (gönderici alanı)" : "kimlik bilgisi yolu");
+                    yield return senderSite
+                        ? ("cred|" + reg, new Finding(Area.Link, 0, $"Gönderici alan adındaki ({reg}) link yolu giriş/hesap sayfasını çağrıştırıyor (\"{cred}\"); gönderici kendi sitesine yönlendirdiği için puanlanmadı: {Trunc(url)}"))
+                        : ("cred|" + reg, new Finding(Area.Link, 5, $"Yol, giriş/doğrulama sayfasını çağrıştırıyor (\"{cred}\"): {Trunc(url)}"));
                 }
                 if (!string.IsNullOrEmpty(uri.UserInfo))
                 {
                     link.Flags.Add("@ ile gizlenmiş host");
-                    yield return new Finding(Area.Link, 25, $"URL'de kullanıcı bilgisi var; gerçek host @ işaretinden sonradır: {Trunc(url)}");
+                    yield return ("userinfo|" + reg, new Finding(Area.Link, 25, $"URL'de kullanıcı bilgisi var; gerçek host @ işaretinden sonradır: {Trunc(url)}"));
                 }
                 var q = HttpUtility.ParseQueryString(uri.Query);
                 var redirects = q.AllKeys.Count(k => k != null && RedirectParams.Contains(k.ToLowerInvariant())
@@ -186,12 +220,29 @@ public static partial class LinkAnalyzer
                 if (redirects > 0 || embedded >= 2)
                 {
                     link.Flags.Add("yönlendirme parametresi");
-                    yield return new Finding(Area.Link, embedded >= 2 ? 10 : 5, $"Link başka bir adrese yönlendirme parametresi taşıyor: {Trunc(url)}");
+                    yield return ("redir|" + reg, new Finding(Area.Link, embedded >= 2 ? 10 : 5, $"Link başka bir adrese yönlendirme parametresi taşıyor: {Trunc(url)}"));
                 }
                 if (uri.Scheme == "http" && cred != null)
                     link.Flags.Add("şifresiz http");
             }
         }
+    }
+
+    private static bool HasWord(string text, string word) =>
+        Regex.IsMatch(text, @"(?<![a-z0-9])" + Regex.Escape(word) + @"(?![a-z0-9])");
+
+    /// <summary>Yolda kimlik bilgisi sayfası işareti. Genel sözcükler (account vb.) yalnızca gönderici dışı alanda,
+    /// ayar/abonelik yolu olmayan ve kimlik bilgisi benzeri sorgu taşıyan linklerde sayılır.</summary>
+    private static string? CredentialWord(Uri uri, bool senderSite)
+    {
+        var path = Uri.UnescapeDataString(uri.AbsolutePath).ToLowerInvariant();
+        var query = Uri.UnescapeDataString(uri.Query).ToLowerInvariant();
+        var all = path + " " + query;
+        var strong = StrongCredentialWords.FirstOrDefault(w => HasWord(all, w));
+        if (strong != null) return strong;
+        if (senderSite || BenignPathWords.Any(w => all.Contains(w))) return null;
+        var weak = WeakCredentialWords.FirstOrDefault(w => HasWord(path, w));
+        return weak != null && CredentialQueryRe().IsMatch("?" + uri.Query.TrimStart('?')) ? weak : null;
     }
 
     /// <summary>Link metni bir adres/alan adı gibi görünüyorsa o hostu döndürür.</summary>

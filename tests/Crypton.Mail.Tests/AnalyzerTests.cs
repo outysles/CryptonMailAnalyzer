@@ -124,6 +124,100 @@ public class AnalyzerTests
         Assert.NotEqual(Verdict.BulguYok, r.Verdict);
     }
 
+    private static readonly AnalyzerOptions Contoso = new() { CompanyDomains = new[] { "contoso.com.tr" } };
+
+    private static AnalysisResult RunContoso(string headers, string body) =>
+        MailAnalyzer.AnalyzeBytes(Samples.Eml(headers, body), "test.eml", false, Contoso);
+
+    [Fact]
+    public void WeTransferTurkish_OutboundToFreemail_IsDlpFinding()
+    {
+        var r = RunContoso("""
+            From: WeTransfer <noreply@wetransfer.com>
+            To: user@contoso.com.tr
+            Subject: Dosyalarınız attacker@gmail.com adresine başarıyla gönderildi
+            Content-Type: text/plain; charset=utf-8
+            """, "Dosyalarınız attacker@gmail.com adresine başarıyla gönderildi.\nhttps://wetransfer.com/account/notifications?email=user%40contoso.com.tr");
+        var dlp = Assert.Single(r.Findings, f => f.Area == Area.VeriSizdirma);
+        Assert.Equal(30, dlp.Score);
+        Assert.Contains("attacker@gmail.com", dlp.Text);
+        Assert.Contains("DLP", dlp.Text);
+        Assert.Contains("veri sızdırma", r.VerdictExplanation);
+        Assert.NotEqual(Verdict.Yuksek, r.Verdict);
+    }
+
+    [Fact]
+    public void WeTransferEnglish_OutboundToExternal_IsDlpFinding()
+    {
+        var r = RunContoso("""
+            From: WeTransfer <noreply@wetransfer.com>
+            To: user@contoso.com.tr
+            Subject: Your files were sent successfully
+            Content-Type: text/plain
+            """, "Your files were sent to partner@fabrikam.example. You sent files to partner@fabrikam.example on Monday.");
+        var dlp = Assert.Single(r.Findings, f => f.Area == Area.VeriSizdirma);
+        Assert.Equal(20, dlp.Score);
+        Assert.Contains("partner@fabrikam.example", dlp.Text);
+    }
+
+    [Fact]
+    public void InboundSharedWithYou_IsNotDlp()
+    {
+        var r = RunContoso("""
+            From: Dropbox <no-reply@dropbox.com>
+            To: user@contoso.com.tr
+            Subject: attacker@gmail.com shared "Teklif.pdf" with you
+            Content-Type: text/plain
+            """, "attacker@gmail.com shared a file with you. Also shared with user@contoso.com.tr.");
+        Assert.DoesNotContain(r.Findings, f => f.Area == Area.VeriSizdirma);
+
+        var internalSend = RunContoso("From: noreply@wetransfer.com\nTo: user@contoso.com.tr\nSubject: Dosyalarınız ali@contoso.com.tr adresine gönderildi\n", "");
+        Assert.DoesNotContain(internalSend.Findings, f => f.Area == Area.VeriSizdirma);
+    }
+
+    [Fact]
+    public void SenderDomainAccountLinks_ScoreZero_AndAreDeduped()
+    {
+        var body = string.Join("\n",
+            "https://em8.wetransfer.com/account/notifications?u=1",
+            "https://em8.wetransfer.com/account/opt-out?u=2",
+            "https://wetransfer.com/account/login?u=3",
+            "https://wetransfer.com/account/sign-in?u=4");
+        var r = RunContoso("From: WeTransfer <noreply@wetransfer.com>\nTo: user@contoso.com.tr\nSubject: Bildirim\nContent-Type: text/plain\n", body);
+        Assert.Equal(0, r.Findings.Where(f => f.Area == Area.Link).Sum(f => f.Score));
+        var info = Assert.Single(r.Findings, f => f.Area == Area.Link);
+        Assert.Equal("Bilgi", info.Level);
+        Assert.Contains("(2 link)", info.Text);
+    }
+
+    [Fact]
+    public void SimilarCredentialLinks_OnOtherDomain_CountOnce()
+    {
+        var body = string.Join("\n", Enumerable.Range(1, 4).Select(i => $"https://portal.fabrikam.example/login?id={i}"));
+        var r = RunContoso("From: news@sender.example\nSubject: x\nContent-Type: text/plain\n", body);
+        var f = Assert.Single(r.Findings, f => f.Area == Area.Link);
+        Assert.Equal(5, f.Score);
+        Assert.Contains("(4 link)", f.Text);
+    }
+
+    [Fact]
+    public void GenericAccountWord_InSettingsPath_DoesNotTrigger()
+    {
+        var r = RunContoso("From: news@sender.example\nSubject: x\nContent-Type: text/plain\n",
+            "https://other.example/account/unsubscribe?email=user%40contoso.com.tr\nhttps://other.example/account/notification-settings");
+        Assert.DoesNotContain(r.Findings, f => f.Area == Area.Link);
+    }
+
+    [Fact]
+    public void CredentialPath_OnLookalikeNonSenderDomain_StillFlagged()
+    {
+        var r = RunContoso("From: WeTransfer <noreply@wetransfer.com>\nTo: user@contoso.com.tr\nSubject: x\nContent-Type: text/plain\n",
+            "https://wetransfer-files.top/signin?email=user%40contoso.com.tr\nhttps://contos0.com.tr/account/verify");
+        Assert.Contains(r.Findings, f => f.Area == Area.Link && f.Score == 5 && f.Text.Contains("signin"));
+        Assert.Contains(r.Findings, f => f.Area == Area.Link && f.Score == 5 && f.Text.Contains("verify"));
+        Assert.Contains(r.Findings, f => f.Text.Contains("şirket alan adı contoso.com.tr ile benzer"));
+    }
+
     [Fact]
     public void PlainTextUrls_Extracted()
     {
