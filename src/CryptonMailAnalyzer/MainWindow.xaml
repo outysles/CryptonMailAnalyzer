@@ -405,7 +405,6 @@
                         </TabItem.Header>
                         <DockPanel Margin="10,8">
                             <StackPanel DockPanel.Dock="Top">
-                                <TextBlock Text="Çevrimiçi itibar" Style="{StaticResource H2}" Margin="0"/>
                                 <TextBlock Style="{StaticResource Hint}" Text="İsteğe bağlı. Sorgu, başlıktaki &quot;İtibar sorgula&quot; düğmesiyle ve onayınızla yapılır. Yalnızca karma / URL / alan adı / IP gönderilir; e-posta ve ekler gönderilmez."/>
                                 <TextBlock Style="{StaticResource Warn}" Margin="0,6,0,0"
                                            Text="{Binding DataContext.ReputationTooltip, RelativeSource={RelativeSource AncestorType=Window}}"

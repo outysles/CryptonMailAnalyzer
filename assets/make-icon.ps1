@@ -33,6 +33,8 @@ function New-Frame([int]$size) {
     $light = [System.Drawing.ColorTranslator]::FromHtml('#E4E6EA')
     $g.FillPolygon((New-Object System.Drawing.SolidBrush $acid), [System.Drawing.PointF[]]$pts)
 
+    # Simge: C'nin iç boşluğunda ortalanıp büyütülür (logo.svg ile aynı dönüşüm)
+    $st = $g.Save(); $g.TranslateTransform(-14.6, -13.35); $g.ScaleTransform(1.1, 1.1)
     # Zarf
     $env = New-Object System.Drawing.Pen $light, 6
     $env.LineJoin = 'Miter'
@@ -48,6 +50,7 @@ function New-Frame([int]$size) {
     $handle.StartCap = 'Round'; $handle.EndCap = 'Round'
     $g.DrawLine($handle, 146, 144, 153, 151)
 
+    $g.Restore($st)
     $g.Dispose()
     $ms = New-Object System.IO.MemoryStream
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)

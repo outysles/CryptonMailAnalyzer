@@ -5,8 +5,10 @@
   <rect x="14" y="14" width="228" height="228" rx="16" fill="none" stroke="#3A3D42" stroke-width="4"/>
   <path d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"
         fill="#A6FF00"/>
+  <g transform="matrix(1.1 0 0 1.1 -14.6 -13.35)">
   <rect x="99" y="106" width="48" height="36" fill="none" stroke="#E4E6EA" stroke-width="6"/>
   <polyline points="99,106 123,127 147,106" fill="none" stroke="#E4E6EA" stroke-width="6"/>
   <circle cx="138" cy="136" r="10" fill="#1C1D1F" stroke="#A6FF00" stroke-width="5"/>
   <line x1="146" y1="144" x2="153" y2="151" stroke="#A6FF00" stroke-width="6" stroke-linecap="round"/>
+  </g>
 </svg>
