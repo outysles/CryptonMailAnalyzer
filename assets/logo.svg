@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Crypton Mail Analyzer logosu: sekizgen geometrik "C", içinde zarf ve büyüteç. Antrasit zemin, asit yeşili vurgu. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="28" fill="#1C1D1F"/>
+  <rect x="14" y="14" width="228" height="228" rx="16" fill="none" stroke="#3A3D42" stroke-width="4"/>
+  <path d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"
+        fill="#A6FF00"/>
+  <rect x="128" y="100" width="84" height="60" fill="#1C1D1F" stroke="#E4E6EA" stroke-width="8"/>
+  <polyline points="128,100 170,134 212,100" fill="none" stroke="#E4E6EA" stroke-width="8"/>
+  <circle cx="190" cy="176" r="20" fill="#1C1D1F" stroke="#A6FF00" stroke-width="8"/>
+  <line x1="205" y1="191" x2="226" y2="212" stroke="#A6FF00" stroke-width="10" stroke-linecap="round"/>
+</svg>

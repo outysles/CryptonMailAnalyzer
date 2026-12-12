@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Crypton.Mail/Crypton.Mail.csproj" />
+    <Project Path="src/CryptonMailAnalyzer/CryptonMailAnalyzer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crypton.Mail.Tests/Crypton.Mail.Tests.csproj" />
+  </Folder>
+</Solution>
