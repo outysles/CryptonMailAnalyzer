@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using Crypton.App.Mvvm;
 using Crypton.Mail.Storage;
@@ -17,10 +17,12 @@ public sealed class SettingsViewModel : ObservableObject
         _store = store;
         Domains = string.Join(Environment.NewLine, store.Settings.CompanyDomains);
         OnlineEnabled = store.Settings.OnlineEnabled;
+        ContextMenuEnabled = store.Settings.ContextMenuEnabled;
     }
 
     public string Domains { get; set; }
     public bool OnlineEnabled { get; set; }
+    public bool ContextMenuEnabled { get; set; }
     public string GetKey(string name) => _store.GetKey(name) ?? "";
 
     /// <summary>Boş bırakılan anahtar silinir.</summary>
@@ -31,7 +33,9 @@ public sealed class SettingsViewModel : ObservableObject
         Apply(KeyAbuseCh, abuseCh);
         Apply(KeyVirusTotal, vt);
         Apply(KeyAbuseIpDb, abuseIpDb);
+        _store.Settings.ContextMenuEnabled = ContextMenuEnabled;
         _store.Save();
+        Crypton.Mail.Storage.ContextMenu.Sync(ContextMenuEnabled, Environment.ProcessPath);
     }
 
     private void Apply(string name, string value)
@@ -67,6 +71,9 @@ public static class SettingsWindow
 
         var online = new CheckBox { Content = "Çevrimiçi itibar sorgularına izin ver (varsayılan: kapalı)", IsChecked = vm.OnlineEnabled, Margin = new Thickness(0, 14, 0, 2) };
         root.Children.Add(online);
+        var menu = new CheckBox { Content = "Sağ tık menüsüne ekle (.eml / .msg)", IsChecked = vm.ContextMenuEnabled, Margin = new Thickness(0, 10, 0, 2) };
+        root.Children.Add(menu);
+        root.Children.Add(Hint("Explorer'da dosyaya sağ tıklayıp \"Crypton Mail Analyzer ile analiz et\" seçilebilir. Varsayılan posta uygulaması değişmez."));
 
         PasswordBox Key(string title, string name)
         {
@@ -85,6 +92,7 @@ public static class SettingsWindow
         {
             vm.Domains = domains.Text;
             vm.OnlineEnabled = online.IsChecked == true;
+            vm.ContextMenuEnabled = menu.IsChecked == true;
             vm.Save(abuse.Password, vt.Password, ipdb.Password);
             w.DialogResult = true;
         };

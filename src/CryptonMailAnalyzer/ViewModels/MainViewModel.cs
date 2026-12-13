@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Net.Http;
 using System.Windows;
 using Crypton.App.Mvvm;
@@ -66,7 +66,7 @@ public sealed class MainViewModel : ObservableObject
     private AnalysisViewModel? _selected;
     private AttachmentInfo? _selectedAttachment;
     private bool _busy;
-    private string _status = "Bir .eml veya .msg dosyasını sürükleyip bırakın.";
+    private string _status = "";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
     public MainViewModel(SettingsStore store)

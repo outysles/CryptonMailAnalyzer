@@ -1,4 +1,4 @@
-using System.Runtime.Versioning;
+﻿using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -9,6 +9,7 @@ public sealed class AppSettings
 {
     public List<string> CompanyDomains { get; set; } = new();
     public bool OnlineEnabled { get; set; }
+    public bool ContextMenuEnabled { get; set; } = true;
     /// <summary>DPAPI (CurrentUser) ile şifrelenmiş anahtarlar, Base64.</summary>
     public Dictionary<string, string> ProtectedKeys { get; set; } = new();
 }

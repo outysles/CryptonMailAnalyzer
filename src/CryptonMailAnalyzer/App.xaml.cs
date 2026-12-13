@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using Crypton.App.Mvvm;
 using Crypton.App.Services;
 using Crypton.App.ViewModels;
@@ -19,11 +19,13 @@ public partial class App : Application
         };
         AsyncCommand.ErrorHandler = ex => Dialogs.Info("Hata", ErrorText.ToUserMessage(ex), error: true);
 
-        var vm = new MainViewModel(new SettingsStore());
+        var store = new SettingsStore();
+        ContextMenu.Sync(store.Settings.ContextMenuEnabled, Environment.ProcessPath);
+        var vm = new MainViewModel(store);
         var window = new MainWindow { DataContext = vm };
         MainWindow = window;
         window.Show();
-        var files = e.Args.Where(File.Exists).ToArray();
+        var files = ContextMenu.FilesToOpen(e.Args);
         if (files.Length > 0) _ = vm.OpenFilesAsync(files);
     }
 
