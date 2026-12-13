@@ -312,7 +312,6 @@
                     <TabItem Header="Ekler">
                         <Grid Margin="10,8">
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <TextBlock Style="{StaticResource Hint}" Text="Ekler yalnızca bellekte incelenir; açılmaz, çalıştırılmaz, geçici klasöre yazılmaz."/>
                             <DataGrid Grid.Row="1" ItemsSource="{Binding Result.Attachments}" Margin="0,6,0,0" SelectionMode="Single"
                                       SelectedItem="{Binding DataContext.SelectedAttachment, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <DataGrid.Columns>
