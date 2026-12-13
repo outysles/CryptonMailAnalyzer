@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Crypton.Mail.Model;
 
 namespace Crypton.Mail.Analysis;
@@ -9,9 +9,11 @@ public static partial class SenderAnalyzer
 
     public static IEnumerable<Finding> Check(ParsedMail mail, IReadOnlyList<AuthResult> auth, IReadOnlyList<string> companyDomains)
     {
+        var forwarded = mail.Format == "iletilen";
         var fromDomain = DomainTools.DomainOf(mail.FromAddress);
         if (fromDomain == null)
         {
+            if (forwarded) yield break;
             yield return new Finding(Area.Gonderici, 10, "From adresi yok veya ayrıştırılamadı.");
             yield break;
         }
@@ -34,7 +36,7 @@ public static partial class SenderAnalyzer
             };
             yield return new Finding(Area.Kimlik, score, $"{method} = {worst.RawStatus} (sunucunun raporu{(worst.Domain != null ? ", alan: " + worst.Domain : "")}).");
         }
-        if (auth.Count == 0)
+        if (auth.Count == 0 && !forwarded)
             yield return new Finding(Area.Kimlik, 3, "Kimlik doğrulama başlığı (Authentication-Results / Received-SPF) bulunamadı; SPF/DKIM/DMARC durumu bilinmiyor.");
 
         // DKIM imzası From alanıyla hizalı mı?

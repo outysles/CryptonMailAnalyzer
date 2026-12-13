@@ -1,4 +1,4 @@
-using Crypton.Mail.Model;
+﻿using Crypton.Mail.Model;
 using Crypton.Mail.Parsing;
 
 namespace Crypton.Mail.Analysis;
@@ -29,9 +29,25 @@ public static class MailAnalyzer
         r.Hops.AddRange(ReceivedParser.Parse(mail));
         if (depth == 0 || r.Hops.Count > 0) r.Findings.AddRange(ReceivedParser.Check(r.Hops, mail.Date));
 
-        r.Links.AddRange(LinkAnalyzer.Extract(mail));
+        // Gövdeye iletilmiş asıl ileti varsa, iletenin kendi metni ile asıl ileti ayrı analiz edilir.
+        var fwd = depth + 1 <= options.MaxDepth ? InlineForward.Find(mail) : null;
+        var own = fwd == null ? mail : new ParsedMail { Format = mail.Format, FromAddress = mail.FromAddress, TextBody = fwd.HeadText, HtmlBody = fwd.HeadHtml };
+        if (fwd != null) own.Attachments.AddRange(mail.Attachments);
+
+        r.Links.AddRange(LinkAnalyzer.Extract(own));
         r.Findings.AddRange(LinkAnalyzer.Check(r.Links, domains, DomainTools.DomainOf(mail.FromAddress)));
-        r.Findings.AddRange(DlpAnalyzer.Check(mail, domains));
+        r.Findings.AddRange(DlpAnalyzer.Check(own, domains));
+        r.Findings.AddRange(ContentAnalyzer.Check(ContentAnalyzer.BodyText(own)));
+
+        if (fwd != null)
+        {
+            var inner = Analyze(fwd.Inner, "İletilen ileti: " + (fwd.Inner.Subject ?? "(konu yok)"), options, depth + 1);
+            r.Nested.Add(inner);
+            var who = fwd.Inner.FromAddress ?? fwd.Inner.FromName ?? "bilinmiyor";
+            r.Findings.Add(new Finding(Area.IcIceMesaj, 0, $"Gövdede iletilmiş bir ileti bulundu (asıl gönderici: {who}); asıl ileti ayrıca analiz edildi."));
+            foreach (var f in inner.Findings) r.Findings.Add(f with { Text = "[İletilen ileti] " + f.Text });
+            r.Links.AddRange(inner.Links);
+        }
 
         foreach (var a in mail.Attachments)
         {

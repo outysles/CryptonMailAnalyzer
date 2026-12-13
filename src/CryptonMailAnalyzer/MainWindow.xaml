@@ -101,14 +101,6 @@
                 <TextBlock Text="MAIL ANALYZER" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
 
                 <Button DockPanel.Dock="Right" Content="Ayarlar" Command="{Binding SettingsCommand}" Style="{StaticResource AccentButton}" Margin="10,0,0,0"/>
-                <Button DockPanel.Dock="Right" AutomationProperties.Name="İtibar sorgula"
-                        Command="{Binding ReputationCommand}" ToolTip="{Binding ReputationTooltip}" ToolTipService.ShowOnDisabled="True"
-                        Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="İtibar sorgula" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
             </DockPanel>
         </Border>
 
@@ -370,56 +362,6 @@
                             <TextBlock Grid.Row="2" Text="GÖVDE — DÜZ METİN (HTML çalıştırılmaz, uzak resimler yüklenmez)" Style="{StaticResource Caption}" Margin="0,10,0,4"/>
                             <TextBox Grid.Row="3" Text="{Binding BodyText, Mode=OneWay}" Style="{StaticResource MonoBox}"/>
                         </Grid>
-                    </TabItem>
-
-                    <TabItem Header="IOC">
-                        <DockPanel Margin="10,8">
-                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <Button Content="Kopyala (zararsız)" Command="{Binding DataContext.CopyDefangedCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource AccentButton}"/>
-                                <Button Content="Kopyala (ham)" Command="{Binding DataContext.CopyRawCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                <Button Content="CSV dışa aktar…" Command="{Binding DataContext.ExportCsvCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                <Button Content="Rapor (Markdown)…" Command="{Binding DataContext.ExportMdCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                <Button Content="Raporu kopyala" Command="{Binding DataContext.CopyReportCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            </WrapPanel>
-                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Text="Zararsızlaştırılmış biçim (hxxp, [.]) olay kaydına yapıştırıldığında tıklanamaz. Ekli iletilerin göstergeleri de dahildir."/>
-                            <DataGrid ItemsSource="{Binding Result.Iocs}" Margin="0,6,0,0">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Tür" Binding="{Binding TypeText}" Width="80"/>
-                                    <DataGridTextColumn Header="Zararsız" Binding="{Binding Defanged}" Width="2*" ElementStyle="{StaticResource WrapCell}"/>
-                                    <DataGridTextColumn Header="Bağlam" Binding="{Binding Context}" Width="*" ElementStyle="{StaticResource WrapCell}"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
-                    </TabItem>
-
-                    <TabItem AutomationProperties.Name="İtibar">
-                        <TabItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="İtibar" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource Danger}" CornerRadius="8" Padding="6,0" Margin="6,0,0,0" VerticalAlignment="Center"
-                                        Visibility="{Binding RepBadCount, Converter={StaticResource CountToVis}}"
-                                        ToolTip="Kötü veya şüpheli olarak bildirilen gösterge sayısı">
-                                    <TextBlock Text="{Binding RepBadCount}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
-                                </Border>
-                            </StackPanel>
-                        </TabItem.Header>
-                        <DockPanel Margin="10,8">
-                            <StackPanel DockPanel.Dock="Top">
-                                <TextBlock Style="{StaticResource Hint}" Text="İsteğe bağlı. Sorgu, başlıktaki &quot;İtibar sorgula&quot; düğmesiyle ve onayınızla yapılır. Yalnızca karma / URL / alan adı / IP gönderilir; e-posta ve ekler gönderilmez."/>
-                                <TextBlock Style="{StaticResource Warn}" Margin="0,6,0,0"
-                                           Text="{Binding DataContext.ReputationTooltip, RelativeSource={RelativeSource AncestorType=Window}}"
-                                           Visibility="{Binding DataContext.ReputationAvailable, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBoolToVis}}"/>
-                                <TextBlock Text="{Binding RepStatus}" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
-                            </StackPanel>
-                            <DataGrid ItemsSource="{Binding Reputation}" Margin="0,6,0,0">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Servis" Binding="{Binding Provider}" Width="110"/>
-                                    <DataGridTextColumn Header="Sonuç" Binding="{Binding StatusText}" Width="100"/>
-                                    <DataGridTextColumn Header="Gösterge" Binding="{Binding Defanged}" Width="2*" ElementStyle="{StaticResource WrapCell}"/>
-                                    <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Message}" Width="3*" ElementStyle="{StaticResource WrapCell}"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
                     </TabItem>
                 </TabControl>
             </DockPanel>

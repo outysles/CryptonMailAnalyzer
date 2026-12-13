@@ -73,8 +73,6 @@ public static class SettingsWindow
         root.Children.Add(online);
         var menu = new CheckBox { Content = "Sağ tık menüsüne ekle (.eml / .msg)", IsChecked = vm.ContextMenuEnabled, Margin = new Thickness(0, 10, 0, 2) };
         root.Children.Add(menu);
-        root.Children.Add(Hint("Explorer'da dosyaya sağ tıklayıp \"Crypton Mail Analyzer ile analiz et\" seçilebilir. Varsayılan posta uygulaması değişmez."));
-
         PasswordBox Key(string title, string name)
         {
             root.Children.Add(Label(title));
